@@ -34,16 +34,19 @@ const Canvas = forwardRef(({
       redrawCache();
     },
     undo() {
+      console.log('Client emitting: stroke-undo, socket connected:', !!socket);
       if (socket) {
         socket.emit('stroke-undo');
       }
     },
     redo() {
+      console.log('Client emitting: stroke-redo, socket connected:', !!socket);
       if (socket) {
         socket.emit('stroke-redo');
       }
     },
     clear() {
+      console.log('Client emitting: canvas-clear, socket connected:', !!socket);
       if (socket) {
         socket.emit('canvas-clear');
       }
@@ -74,7 +77,7 @@ const Canvas = forwardRef(({
       link.href = dataUrl;
       link.click();
     }
-  }));
+  }), [socket, roomId]);
 
   // Create the offscreen cache canvas on mount
   useEffect(() => {
@@ -110,6 +113,7 @@ const Canvas = forwardRef(({
 
     // Listen for remote undo
     socket.on('stroke-undo', ({ strokeId }) => {
+      console.log('Client received stroke-undo event for ID:', strokeId);
       completedStrokesRef.current = completedStrokesRef.current.filter(
         s => s.id !== strokeId
       );
@@ -118,12 +122,15 @@ const Canvas = forwardRef(({
 
     // Listen for remote redo
     socket.on('stroke-redo', (restoredStroke) => {
+      console.log('Client received stroke-redo event for stroke:', restoredStroke.id);
       completedStrokesRef.current.push(restoredStroke);
-      drawStrokeToCanvas(cacheCanvasRef.current.getContext('2d'), restoredStroke);
+      // Clean redraw of cache canvas to keep layering correct
+      redrawCache();
     });
 
     // Listen for canvas clear
     socket.on('canvas-clear', () => {
+      console.log('Client received canvas-clear event');
       completedStrokesRef.current = [];
       remoteActiveStrokesRef.current.clear();
       redrawCache();

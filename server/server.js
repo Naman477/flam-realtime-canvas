@@ -132,14 +132,20 @@ io.on('connection', (socket) => {
   });
 
   socket.on('stroke-undo', () => {
+    console.log(`Server received stroke-undo request from ${userId} in room ${currentRoomId}`);
     if (!currentRoomId) return;
     const room = rooms.get(currentRoomId);
-    if (!room) return;
+    if (!room) {
+      console.log(`Room ${currentRoomId} not found for undo`);
+      return;
+    }
 
     // Find last non-deleted stroke by this user
     const strokeIndex = [...room.strokes]
       .reverse()
       .findIndex(s => s.userId === userId && !s.isDeleted);
+
+    console.log(`Found last active stroke index to undo: ${strokeIndex}`);
 
     if (strokeIndex !== -1) {
       // Because we reversed, convert back to normal index
@@ -147,35 +153,52 @@ io.on('connection', (socket) => {
       room.strokes[actualIndex].isDeleted = true;
       
       const strokeId = room.strokes[actualIndex].id;
+      console.log(`Undoing stroke ID: ${strokeId}`);
       io.to(currentRoomId).emit('stroke-undo', { strokeId });
+    } else {
+      console.log(`No undoable stroke found for user ${userId}`);
     }
   });
 
   socket.on('stroke-redo', () => {
+    console.log(`Server received stroke-redo request from ${userId} in room ${currentRoomId}`);
     if (!currentRoomId) return;
     const room = rooms.get(currentRoomId);
-    if (!room) return;
+    if (!room) {
+      console.log(`Room ${currentRoomId} not found for redo`);
+      return;
+    }
 
     // Find last deleted stroke by this user (to restore)
     const strokeIndex = [...room.strokes]
       .reverse()
       .findIndex(s => s.userId === userId && s.isDeleted);
 
+    console.log(`Found last deleted stroke index to restore: ${strokeIndex}`);
+
     if (strokeIndex !== -1) {
       const actualIndex = room.strokes.length - 1 - strokeIndex;
       room.strokes[actualIndex].isDeleted = false;
 
       const stroke = room.strokes[actualIndex];
+      console.log(`Restoring stroke ID: ${stroke.id}`);
       io.to(currentRoomId).emit('stroke-redo', stroke);
+    } else {
+      console.log(`No redoable stroke found for user ${userId}`);
     }
   });
 
   socket.on('canvas-clear', () => {
+    console.log(`Server received canvas-clear request from ${userId} in room ${currentRoomId}`);
     if (!currentRoomId) return;
     const room = rooms.get(currentRoomId);
-    if (!room) return;
+    if (!room) {
+      console.log(`Room ${currentRoomId} not found for clear`);
+      return;
+    }
 
     room.strokes = [];
+    console.log('Room strokes array cleared.');
     io.to(currentRoomId).emit('canvas-clear');
   });
 
