@@ -1,0 +1,73 @@
+/* Modern reset & core design tokens */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  --bg-chrome: #14161B;
+  --bg-panel: #1D2027;
+  --bg-canvas: #FAF7F0;
+  --border-hairline: #2A2E38;
+  --text-primary: #EDEDF0;
+  --text-muted: #8B8F9C;
+  
+  /* Curated presence palette */
+  --presence-coral: #FF6B57;
+  --presence-teal: #2DD4BF;
+  --presence-violet: #8B7CF6;
+  --presence-gold: #F5B841;
+  --presence-sky: #4DA8FF;
+  --presence-rose: #F472B6;
+
+  /* Font mappings */
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-chrome);
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+#root {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Accessibility Focus States */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--presence-sky);
+  outline-offset: 2px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-chrome);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
