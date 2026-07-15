@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: flam-realtime-canvas
+    env: node
+    buildCommand: npm run install-all && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.15.0
+      - key: PORT
+        value: 10000
