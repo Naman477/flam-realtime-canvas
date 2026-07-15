@@ -4,7 +4,7 @@ const path = require('path');
 
 console.log('--- Building Client Web App ---');
 try {
-  execSync('npm run build', { cwd: path.join(__dirname, 'client'), stdio: 'inherit' });
+  execSync('node node_modules/vite/bin/vite.js build', { cwd: path.join(__dirname, 'client'), stdio: 'inherit' });
 } catch (error) {
   console.error('Client build failed:', error);
   process.exit(1);
